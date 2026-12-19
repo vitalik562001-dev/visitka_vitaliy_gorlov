@@ -686,3 +686,11 @@ main > .hero { transform:none!important; transition:none!important; }
 /* Голубой световой ореол мягко следует за курсором по общему пространству. */
 body::after { content:""; position:fixed; z-index:0; inset:0; pointer-events:none; opacity:.72; background:radial-gradient(460px circle at var(--mouse-x,50%) var(--mouse-y,40%),rgba(28,139,255,.2),rgba(17,91,178,.09) 38%,transparent 72%); mix-blend-mode:screen; }
 @media (hover:none), (prefers-reduced-motion:reduce) { body::after { display:none; } }
+
+/* Все разделы лежат в общем 3D-поле с перспективной сеткой. */
+.space::before { content:""; position:absolute; inset:-35%; background-image:linear-gradient(rgba(74,161,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(74,161,255,.2) 1px,transparent 1px); background-size:84px 84px; transform:perspective(780px) rotateX(58deg) translateY(20%); transform-origin:50% 70%; -webkit-mask-image:radial-gradient(ellipse at 50% 58%,#000 8%,transparent 72%); mask-image:radial-gradient(ellipse at 50% 58%,#000 8%,transparent 72%); opacity:.34; pointer-events:none; }
+main > section { transform-origin:50% 52%; transition:transform .44s cubic-bezier(.2,.72,.18,1),filter .44s ease; filter:saturate(.88); }
+main > section.scene-current { filter:saturate(1.08); }
+main > section .wrap::before { border-color:rgba(115,186,255,calc(.035 + var(--scene-light,0))); }
+main > section.scene-current .wrap::before { border-color:rgba(83,175,255,.3); box-shadow:0 0 42px rgba(22,140,255,.1),inset 0 0 38px rgba(22,140,255,.045); }
+@media (max-width:640px) { .space::before { background-size:56px 56px; opacity:.22; transform:perspective(600px) rotateX(62deg) translateY(24%); } }

@@ -6,9 +6,24 @@
   document.body.appendChild(particleCanvas);
   var particleContext = particleCanvas.getContext('2d');
   var particles = [];
+  var trailParticles = [];
   var particleWidth = 0;
   var particleHeight = 0;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var particleDensity = 0;
+
+  function setParticleDensity() {
+    var onHero = window.scrollY < window.innerHeight * .92;
+    var nextDensity = onHero ? 190 : 44;
+    if (particleDensity === nextDensity) return;
+    particleDensity = nextDensity;
+    particles = Array.from({ length: nextDensity }, function () {
+      return { x: Math.random() * particleWidth, y: Math.random() * particleHeight,
+        r: onHero ? 1 + Math.random() * 2.1 : .6 + Math.random() * 1.5,
+        v: onHero ? .2 + Math.random() * .52 : .12 + Math.random() * .28,
+        phase: Math.random() * Math.PI * 2 };
+    });
+  }
 
   function resizeParticles() {
     var ratio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -19,17 +34,14 @@
     particleCanvas.style.width = particleWidth + 'px';
     particleCanvas.style.height = particleHeight + 'px';
     particleContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var count = Math.min(54, Math.max(24, Math.round(particleWidth * particleHeight / 26000)));
-    particles = Array.from({ length: count }, function () {
-      return { x: Math.random() * particleWidth, y: Math.random() * particleHeight,
-        r: .6 + Math.random() * 1.5, v: .12 + Math.random() * .28,
-        phase: Math.random() * Math.PI * 2 };
-    });
+    particleDensity = 0;
+    setParticleDensity();
   }
 
   var particleFrame = 0;
   function drawParticles() {
     particleFrame = 0;
+    setParticleDensity();
     particleContext.clearRect(0, 0, particleWidth, particleHeight);
     particles.forEach(function (p) {
       p.y -= p.v;
@@ -43,6 +55,22 @@
       particleContext.shadowBlur = 7;
       particleContext.fill();
     });
+    for (var i = trailParticles.length - 1; i >= 0; i--) {
+      var spark = trailParticles[i];
+      spark.x += spark.vx;
+      spark.y += spark.vy;
+      spark.vx *= .985;
+      spark.vy *= .985;
+      spark.life -= .018;
+      if (spark.life <= 0) { trailParticles.splice(i, 1); continue; }
+      var alpha = Math.min(1, spark.life) * .95;
+      particleContext.beginPath();
+      particleContext.arc(spark.x, spark.y, spark.r * (.55 + spark.life * .7), 0, Math.PI * 2);
+      particleContext.fillStyle = 'rgba(95,197,255,' + alpha + ')';
+      particleContext.shadowColor = 'rgba(20,145,255,' + alpha + ')';
+      particleContext.shadowBlur = 18;
+      particleContext.fill();
+    }
     particleContext.shadowBlur = 0;
     if (!reducedMotion && !document.hidden) particleFrame = window.requestAnimationFrame(drawParticles);
   }
@@ -79,17 +107,25 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     root.style.setProperty('--page-progress', max > 0 ? (window.scrollY / max) * 100 + '%' : '0%');
     var center = window.innerHeight * 0.52;
-    document.querySelectorAll('main > section').forEach(function (el) {
+    var sceneSections = document.querySelectorAll('main > section');
+    var activeSection = null;
+    var closestDistance = Infinity;
+    sceneSections.forEach(function (el) {
       var rect = el.getBoundingClientRect();
-      var distance = Math.abs((rect.top + rect.height * 0.5) - center) / (window.innerHeight * 1.15);
-      var proximity = Math.max(0, 1 - distance);
-      el.style.setProperty('--scene-scale', (0.78 + proximity * 0.24).toFixed(3));
-      el.style.setProperty('--scene-depth', (proximity * 90 - 24).toFixed(0) + 'px');
-      el.style.setProperty('--scene-light', (proximity * 0.22).toFixed(3));
+      var distance = Math.abs((rect.top + rect.height * 0.5) - center);
+      if (distance < closestDistance) { closestDistance = distance; activeSection = el; }
+    });
+    sceneSections.forEach(function (el) {
+      var active = el === activeSection;
+      el.classList.toggle('scene-current', active);
+      el.style.setProperty('--scene-scale', active ? '1.035' : '.94');
+      el.style.setProperty('--scene-depth', active ? '48px' : '-18px');
+      el.style.setProperty('--scene-light', active ? '.22' : '.025');
     });
     ticking = false;
   }
   window.addEventListener('scroll', function () {
+    setParticleDensity();
     if (!ticking) { window.requestAnimationFrame(updateProgress); ticking = true; }
   }, { passive: true });
   window.addEventListener('resize', updateProgress);
@@ -131,6 +167,19 @@
       root.style.setProperty('--pointer-y', ((event.clientY / window.innerHeight) - 0.5).toFixed(3));
       targetMouseX = event.clientX;
       targetMouseY = event.clientY;
+      for (var sparkIndex = 0; sparkIndex < 3; sparkIndex++) {
+        var angle = Math.random() * Math.PI * 2;
+        var speed = .35 + Math.random() * 1.15;
+        trailParticles.push({
+          x: event.clientX + (Math.random() - .5) * 7,
+          y: event.clientY + (Math.random() - .5) * 7,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - .25,
+          r: 1.4 + Math.random() * 2.1,
+          life: .72 + Math.random() * .28
+        });
+      }
+      if (trailParticles.length > 180) trailParticles.splice(0, trailParticles.length - 180);
       if (!glowFrame) glowFrame = window.requestAnimationFrame(moveGlow);
     }, { passive: true });
   }
