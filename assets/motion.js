@@ -5,6 +5,11 @@
   particleCanvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(particleCanvas);
   var particleContext = particleCanvas.getContext('2d');
+  var trailCanvas = document.createElement('canvas');
+  trailCanvas.className = 'cursor-trail-field';
+  trailCanvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(trailCanvas);
+  var trailContext = trailCanvas.getContext('2d');
   var particles = [];
   var trailParticles = [];
   var particleWidth = 0;
@@ -34,6 +39,11 @@
     particleCanvas.style.width = particleWidth + 'px';
     particleCanvas.style.height = particleHeight + 'px';
     particleContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    trailCanvas.width = Math.round(particleWidth * ratio);
+    trailCanvas.height = Math.round(particleHeight * ratio);
+    trailCanvas.style.width = particleWidth + 'px';
+    trailCanvas.style.height = particleHeight + 'px';
+    trailContext.setTransform(ratio, 0, 0, ratio, 0, 0);
     particleDensity = 0;
     setParticleDensity();
   }
@@ -43,6 +53,7 @@
     particleFrame = 0;
     setParticleDensity();
     particleContext.clearRect(0, 0, particleWidth, particleHeight);
+    trailContext.clearRect(0, 0, particleWidth, particleHeight);
     particles.forEach(function (p) {
       p.y -= p.v;
       p.x += Math.sin(p.phase) * .12;
@@ -64,14 +75,15 @@
       spark.life -= .018;
       if (spark.life <= 0) { trailParticles.splice(i, 1); continue; }
       var alpha = Math.min(1, spark.life) * .95;
-      particleContext.beginPath();
-      particleContext.arc(spark.x, spark.y, spark.r * (.55 + spark.life * .7), 0, Math.PI * 2);
-      particleContext.fillStyle = 'rgba(95,197,255,' + alpha + ')';
-      particleContext.shadowColor = 'rgba(20,145,255,' + alpha + ')';
-      particleContext.shadowBlur = 18;
-      particleContext.fill();
+      trailContext.beginPath();
+      trailContext.arc(spark.x, spark.y, spark.r * (.7 + spark.life * .85), 0, Math.PI * 2);
+      trailContext.fillStyle = 'rgba(105,207,255,' + alpha + ')';
+      trailContext.shadowColor = 'rgba(24,153,255,' + alpha + ')';
+      trailContext.shadowBlur = 24;
+      trailContext.fill();
     }
     particleContext.shadowBlur = 0;
+    trailContext.shadowBlur = 0;
     if (!reducedMotion && !document.hidden) particleFrame = window.requestAnimationFrame(drawParticles);
   }
   resizeParticles();
