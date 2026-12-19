@@ -561,7 +561,7 @@ body { background:#070b12; }
 .bar nav a { color:#c2ccda; }
 .bar nav a:hover { color:#fff; background:rgba(22,140,255,.12); }
 .hero { min-height:100svh; }
-.hero-cta { top:auto; bottom:34px; background:#168cff; border-radius:3px; letter-spacing:.02em; }
+.hero-cta { top:auto; bottom:28svh; background:#168cff; border-radius:3px; letter-spacing:.02em; }
 .btn { border-radius:3px; }
 section { border-color:var(--line); }
 section:nth-of-type(even) { background:rgba(8,14,23,.9); }
@@ -589,3 +589,100 @@ section { position:relative; }
 section::before { content:""; position:absolute; left:0; top:clamp(28px,5vw,58px); width:3px; height:clamp(24px,4vw,42px); background:#168cff; box-shadow:0 0 18px rgba(22,140,255,.45); opacity:.8; }
 @media (max-width:640px) { section::before { top:22px; height:24px; } .hero::after,.hero::before { display:none; } }
 @media (prefers-reduced-motion:reduce) { .motion-ready .motion-reveal { opacity:1; transform:none; transition:none; } }
+
+/* Глубина кадра: перспектива, многослойная сцена и мягкий наклон под курсором. */
+.space { perspective:1200px; perspective-origin:50% 45%; }
+.space-img { transform:translate3d(calc(var(--pointer-x,0) * -10px),calc(var(--pointer-y,0) * -8px + var(--p,0) * -4%),-24px) scale(calc(1.035 + var(--p,0) * .14)); transition:filter .6s ease; }
+.space-floor { transform:perspective(420px) rotateX(62deg) translateZ(-30px); }
+.space-shade { transform:translateZ(12px); }
+main { perspective:1500px; transform-style:preserve-3d; }
+main > section { transform-style:preserve-3d; }
+main > section > .wrap { transform:translateZ(0); }
+.genre, .editor, .work-card, .social, .about-photo, .contact-photo {
+  transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(0);
+  transform-style:preserve-3d;
+  transition:transform .28s ease, box-shadow .28s ease, border-color .2s ease;
+  will-change:transform;
+}
+.work-card:hover, .genre:hover, .editor:hover, .social:hover { transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(9px); box-shadow:0 20px 50px rgba(0,0,0,.24),0 0 24px rgba(22,140,255,.09); }
+.poster img { transform:translateZ(1px); }
+.site-head { box-shadow:0 10px 40px rgba(0,0,0,.2); }
+@media (max-width:640px), (prefers-reduced-motion:reduce) {
+  .space-img { transform:translateY(calc(var(--p,0) * -4%)) scale(calc(1 + var(--p,0) * .14)); }
+  .genre, .editor, .work-card, .social, .about-photo, .contact-photo { transform:none; transition:box-shadow .2s ease,border-color .2s ease; will-change:auto; }
+}
+
+/* Единая пространственная сцена: разделы парят над общим полотном и меняют масштаб у камеры. */
+body { background:#050b14; }
+.space { z-index:-1; background:radial-gradient(ellipse at 50% 35%,#102b4b 0%,#07111f 46%,#03070d 100%); }
+.space::after { content:""; position:absolute; inset:-12%; background:radial-gradient(ellipse at 18% 28%,rgba(0,125,255,.16),transparent 34%),radial-gradient(ellipse at 82% 72%,rgba(0,195,255,.1),transparent 30%),radial-gradient(circle,rgba(168,218,255,.7) 1px,transparent 1.6px); background-size:auto,auto,137px 137px; opacity:.5; transform:translate3d(calc(var(--pointer-x,0) * -18px),calc(var(--pointer-y,0) * -12px),-50px); pointer-events:none; }
+.space-floor { position:fixed; left:-60%; right:-60%; bottom:-14%; height:58%; background-size:88px 88px; opacity:.42; transform:perspective(520px) rotateX(68deg) translateZ(-50px); }
+.space-shade { opacity:.45; background:linear-gradient(to bottom,rgba(3,8,16,.22),transparent 18%,rgba(3,8,16,.44) 75%,#050b14 100%); }
+main { perspective:1400px; transform-style:preserve-3d; }
+main > .hero, main > section { position:relative; isolation:isolate; transform-origin:50% 52%; transform:perspective(1400px) translateZ(var(--scene-depth,0px)) scale(var(--scene-scale,1)); transition:transform .32s cubic-bezier(.2,.7,.2,1); will-change:transform; }
+main > section { background:transparent!important; border:0!important; box-shadow:none!important; padding-block:clamp(54px,9vw,112px); }
+main > section::before { display:none; }
+main > section > .wrap { position:relative; }
+main > section .sec-head { position:relative; margin-bottom:clamp(28px,5vw,56px); }
+main > section .sec-head::after { content:""; display:block; width:clamp(52px,8vw,100px); height:1px; margin-top:20px; background:linear-gradient(90deg,#168cff,transparent); box-shadow:0 0 16px rgba(22,140,255,.6); }
+main > section .sec-head.center::after { margin-inline:auto; }
+main > section .wrap::before { content:""; position:absolute; inset:24px -24px; z-index:-1; border:1px solid rgba(115,186,255,calc(.025 + var(--scene-light,0))); background:radial-gradient(ellipse at 50% 0,rgba(15,76,133,calc(var(--scene-light,0) * .35)),transparent 62%); transform:translateZ(-35px); pointer-events:none; }
+main > section .genre, main > section .editor, main > section .work-card, main > section .social { backdrop-filter:blur(8px); background-color:rgba(5,15,28,.68); }
+.motion-ready .motion-reveal { transform:perspective(1400px) translateY(14px) translateZ(var(--scene-depth,0px)) scale(var(--scene-scale,1)); }
+.motion-ready .motion-reveal.is-visible { transform:perspective(1400px) translateY(0) translateZ(var(--scene-depth,0px)) scale(var(--scene-scale,1)); }
+@media (max-width:640px) {
+  main > .hero, main > section { transform:scale(var(--scene-scale,1)); }
+  main > section { padding-block:48px; }
+  main > section .wrap::before { inset:16px -8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  main > .hero, main > section, .motion-ready .motion-reveal, .motion-ready .motion-reveal.is-visible { transform:none; transition:none; }
+}
+
+/* Лёгкие частицы поверх общего полотна, под содержимым страницы. */
+.particle-field { position:fixed; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
+main, footer { position:relative; z-index:1; }
+main > .hero { transform:none!important; transition:none!important; }
+.hero-cta { top:auto; bottom:18svh; z-index:3; }
+@media (max-aspect-ratio:3/2) {
+  .hero { height:auto; min-height:0; display:block; padding:calc(var(--head-h) + 50vw + 16px) 0 150px; }
+  .hero-cta { position:absolute; top:auto; bottom:78px; }
+  .cue { display:grid; top:auto; bottom:20px; }
+}
+@media (max-width:640px) {
+  .hero { padding-bottom:140px; }
+  .hero-cta { bottom:74px; width:auto; left:50%; right:auto; transform:translateX(-50%); white-space:nowrap; }
+  .hero-cta:hover { transform:translateX(-50%); }
+  .cue { bottom:14px; }
+}
+@media (prefers-reduced-motion:reduce) { .particle-field { display:none; } }
+
+/* Единая подсветка интерактивных элементов при наведении. */
+.btn, button, .social, .bar nav a, .work-card { transition:color .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+.btn:hover, button:hover:not(:disabled) { box-shadow:0 0 0 1px rgba(110,193,255,.55),0 0 22px rgba(22,140,255,.52),0 0 42px rgba(22,140,255,.2); filter:brightness(1.12); }
+.social:hover, .work-card:hover { box-shadow:0 0 0 1px rgba(71,167,255,.65),0 0 24px rgba(22,140,255,.27),0 18px 42px rgba(0,0,0,.24); }
+.bar nav a:hover { box-shadow:inset 0 0 0 1px rgba(71,167,255,.45),0 0 18px rgba(22,140,255,.22); }
+.btn:focus-visible, button:focus-visible, .social:focus-visible, .bar nav a:focus-visible, .work-card:focus-visible { outline:2px solid #8bcaff; outline-offset:4px; box-shadow:0 0 22px rgba(22,140,255,.45); }
+@media (hover:none) { .btn:hover,button:hover:not(:disabled),.social:hover,.work-card:hover { filter:none; box-shadow:none; } }
+@media (prefers-reduced-motion:reduce) { .btn,button,.social,.bar nav a,.work-card { transition:none; } }
+
+/* Яркое состояние наведения: голубая заливка и внешнее свечение. */
+.btn:hover, .btn-red:hover, button:hover:not(:disabled) {
+  background:#32baff !important;
+  color:#fff !important;
+  filter:none;
+  box-shadow:0 0 0 1px rgba(145,220,255,.9),0 0 22px rgba(40,174,255,.9),0 0 54px rgba(22,140,255,.68) !important;
+}
+.social:hover {
+  background:#087fd2 !important;
+  color:#fff !important;
+  box-shadow:0 0 0 1px #65caff,0 0 24px rgba(22,160,255,.85),0 0 48px rgba(22,140,255,.42) !important;
+}
+.social:hover .social-ico { background:#b8e8ff; color:#006dc5; box-shadow:0 0 20px rgba(164,225,255,.9); }
+@media (hover:none) {
+  .btn:hover, .btn-red:hover, button:hover:not(:disabled), .social:hover { background:initial !important; color:inherit !important; box-shadow:none !important; }
+}
+
+/* Голубой световой ореол мягко следует за курсором по общему пространству. */
+body::after { content:""; position:fixed; z-index:0; inset:0; pointer-events:none; opacity:.72; background:radial-gradient(460px circle at var(--mouse-x,50%) var(--mouse-y,40%),rgba(28,139,255,.2),rgba(17,91,178,.09) 38%,transparent 72%); mix-blend-mode:screen; }
+@media (hover:none), (prefers-reduced-motion:reduce) { body::after { display:none; } }
